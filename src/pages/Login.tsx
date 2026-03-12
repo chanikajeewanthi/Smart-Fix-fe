@@ -1,6 +1,5 @@
-
-import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useState } from "react"
 import api from "../api/api"
 
 export default function Login() {
@@ -10,83 +9,138 @@ export default function Login() {
   const [error, setError] = useState("")
   const navigate = useNavigate()
 
-  const submit = async () => {
-    setLoading(true);
-    setError("");
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError("")
+
     try {
       const res = await api.post("/auth/login", { email, password })
-      localStorage.setItem("token", res.data.token)
-      navigate("/dashboard");
+      const { token, user } = res.data
+
+      localStorage.setItem("token", token)
+      localStorage.setItem("role", user.role)
+
+      if (user.role === "ADMIN") {
+        navigate("/admin")
+      } else if (user.role === "STAFF") {
+        navigate("/repair-jobs")
+      } else {
+        navigate("/dashboard")
+      }
     } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed")
+      setError(err.response?.data?.message || "Login failed. Please try again.")
     } finally {
       setLoading(false)
     }
-  };
-
-  const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault()
-
-  try {
-    const res = await api.post("/auth/login", { email, password })
-
-    const { token, user } = res.data
-
-    localStorage.setItem("token", token)
-    localStorage.setItem("role", user.role)
-
-      if (user.role === "ADMIN") {
-      navigate("/admin")
-    } else if (user.role === "STAFF") {
-      navigate("/repair-jobs")
-    } else {
-      navigate("/dashboard")
-    }
-
-  } catch (err: any) {
-    alert(err.response?.data?.message || "Login failed")
   }
-}
-
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-4">
-      <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
-        <h2 className="text-3xl font-bold text-center mb-6 text-gray-700">Login</h2>
-
-        {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
-
-        <input
-          type="email"
-          placeholder="Email"
-          className="w-full p-3 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
+    <div className="min-h-screen relative flex items-center justify-center overflow-hidden">
+      {/* Full-page background image */}
+      <div className="absolute inset-0">
+        <img
+          src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=2000"
+          alt="Background - repair technician working"
+          className="w-full h-full object-cover brightness-50 contrast-75"
         />
-        <input
-          type="password"
-          placeholder="Password"
-          className="w-full p-3 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-        />
+        {/* Overlay gradient for better readability */}
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/60 via-slate-900/50 to-teal-900/40" />
+      </div>
 
-        <button
-          onClick={submit}
-          disabled={loading}
-          className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition"
-        >
-          {loading ? "Logging in..." : "Login"}
-        </button>
+      {/* Login Card - glassmorphic */}
+      <div className="relative z-10 w-full max-w-md lg:max-w-lg mx-4">
+        <div className="bg-white/15 backdrop-blur-2xl rounded-3xl border border-white/20 shadow-2xl p-8 lg:p-12 animate-fade-in-up">
+          {/* Branding / Title */}
+          <div className="text-center mb-10">
+            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-teal-300 via-cyan-300 to-emerald-300 bg-clip-text text-transparent mb-2">
+              SmartFix
+            </h1>
+            <p className="text-lg text-white/80">
+              Sign in to manage your repairs
+            </p>
+          </div>
 
-        <p className="mt-4 text-center text-gray-500">
-          Don't have an account?{" "}
-          <span
-            className="text-indigo-600 font-medium cursor-pointer hover:underline"
-            onClick={() => navigate("/register")}
-          >
-            Create Account
-          </span>
+          {/* Error */}
+          {error && (
+            <div className="mb-6 p-4 bg-rose-500/20 backdrop-blur-sm border border-rose-400/30 rounded-2xl text-rose-200 text-center text-sm">
+              {error}
+            </div>
+          )}
+
+          {/* Form */}
+          <form onSubmit={handleLogin} className="space-y-6">
+            {/* Email */}
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-white/90 mb-2">
+                Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all duration-300 backdrop-blur-sm"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-white/90 mb-2">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent transition-all duration-300 backdrop-blur-sm"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className={`w-full py-4 px-6 rounded-2xl font-semibold text-white transition-all duration-300 shadow-lg ${
+                loading
+                  ? "bg-teal-700/50 cursor-not-allowed"
+                  : "bg-gradient-to-r from-teal-500 to-cyan-500 hover:brightness-110 hover:shadow-xl"
+              }`}
+            >
+              {loading ? (
+                <div className="flex items-center justify-center gap-3">
+                  <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path fill="currentColor" d="M4 12a8 8 0 018-8v8h-8z" />
+                  </svg>
+                  Signing in...
+                </div>
+              ) : (
+                "Sign In"
+              )}
+            </button>
+          </form>
+
+          {/* Register link */}
+          <p className="mt-8 text-center text-white/80">
+            Don't have an account?{" "}
+            <button
+              onClick={() => navigate("/register")}
+              className="text-teal-300 font-medium hover:text-teal-200 underline transition-colors"
+            >
+              Create one now
+            </button>
+          </p>
+        </div>
+
+        {/* Subtle footer */}
+        <p className="mt-8 text-center text-white/60 text-sm">
+          Secure • Reliable • Your repairs, your control
         </p>
       </div>
     </div>
